@@ -1,290 +1,611 @@
-# Vehicle Service Reminder System (Backend)
+<div align="center">
 
-Welcome to the backend service of the **Vehicle Service Reminder System**. This application is built using Spring Boot, JPA, Hibernate, and supports PostgreSQL and H2 databases. It provides endpoints to manage vehicles, log service histories, calculate next service due dates/mileage, track overall service costs, and check metrics via a dashboard.
+# 🚗 Service Manager
 
----
+### Intelligent Vehicle Maintenance Tracking, Service Scheduling & Cost Analytics Platform
 
-## Table of Contents
-1. [Tech Stack](#tech-stack)
-2. [Core Workflow & Business Logic](#core-workflow--business-logic)
-3. [Database Configuration](#database-configuration)
-4. [API Endpoints Reference](#api-endpoints-reference)
-   - [Dashboard & Statistics](#1-dashboard--statistics)
-   - [Vehicle Management](#2-vehicle-management)
-   - [Service Record Management](#3-service-record-management)
-5. [Error Handling](#error-handling)
-6. [How to Run](#how-to-run)
-   - [Prerequisites](#prerequisites)
-   - [Configuration](#configuration)
-   - [Build and Run Commands](#build-and-run-commands)
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&center=true&vCenter=true&width=1100&lines=Track+Vehicles.+Predict+Service+Needs.+Reduce+Breakdowns.;Date-Based+%2B+Mileage-Based+Maintenance+Intelligence;Spring+Boot+%2B+PostgreSQL+%2B+React+%2B+Vite;Service+History+%2B+Cost+Analytics+%2B+Smart+Status+Engine;From+Vehicle+Registration+to+Complete+Maintenance+History." alt="Typing SVG" />
 
----
+<br/>
 
-## Tech Stack
+<img src="https://img.shields.io/badge/Java-17-orange?logo=openjdk" />
+<img src="https://img.shields.io/badge/Spring_Boot-3.3.0-6DB33F?logo=springboot&logoColor=white" />
+<img src="https://img.shields.io/badge/PostgreSQL-Production-4169E1?logo=postgresql&logoColor=white" />
+<img src="https://img.shields.io/badge/H2-Testing-09476B" />
+<img src="https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black" />
+<img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" />
+<img src="https://img.shields.io/badge/Maven-Build-C71A36?logo=apachemaven" />
+<img src="https://img.shields.io/badge/API-RESTful-blue" />
 
-*   **Language:** Java 17
-*   **Framework:** Spring Boot 3.3.0 (with Web, Data JPA, Validation starters)
-*   **Database:** PostgreSQL (production-ready) / H2 (in-memory, for testing)
-*   **Build Tool:** Maven 3+
+<br/><br/>
+
+<a href="https://github.com/ashrithBalaji456/Service_Manage_Backend">Backend Repository</a>
+&nbsp;&nbsp;•&nbsp;&nbsp;
+<a href="https://github.com/ashrithBalaji456/Service_Manage_Frontend">Frontend Repository</a>
+
+</div>
 
 ---
 
-## Core Workflow & Business Logic
+## 📌 Project Overview
 
-The system automates the tracking of service intervals based on both **time (dates)** and **usage (mileage)**:
+**Service Manager** is a full-stack vehicle maintenance and service reminder platform designed to help vehicle owners, garages and service centers track vehicles, maintenance history, mileage, upcoming service dates and service expenses.
 
-1.  **Vehicle Creation & First Service:**
-    When adding a new vehicle, if `firstServiceCost` is provided (greater than `0.0`), the system automatically logs an initial `REGULAR` service record. 
-    *   **Service Date:** Purchase date (or today if not specified).
-    *   **Mileage at Service:** `0`.
-    *   **Next Service Date:** Automatically scheduled for **6 months** after the service date.
-    *   **Next Service Mileage:** Automatically set to **5,000 miles/km**.
+Unlike a simple CRUD application, the system contains a **service-status decision engine** that evaluates maintenance urgency using both:
 
-2.  **Recording a Service History:**
-    When you add a service record using `POST /api/vehicles/{vehicleId}/service`:
-    *   The vehicle's `serviceInformed` flag is reset to `false`.
-    *   If the mileage recorded in the service (`mileageAtService`) is higher than the vehicle's currently saved mileage, the vehicle's `currentMileage` is automatically updated to match it.
+- 📅 **Time-based service intervals**
+- 🛣️ **Mileage-based service intervals**
 
-3.  **Quick Complete Service:**
-    Allows completing the service cycle instantly. It creates a `REGULAR` service record for today with:
-    *   **Service Cost:** `0.0`
-    *   **Mileage at Service:** Vehicle's current mileage.
-    *   **Next Service Date:** Today + **6 months**.
-    *   **Next Service Mileage:** Vehicle's current mileage + **5,000**.
-    *   Resets the `serviceInformed` flag to `false`.
+The platform automatically classifies vehicles as:
 
-4.  **Service Status States:**
-    Each vehicle is evaluated dynamically and assigned one of the following statuses:
-    *   `OVERDUE`: The next service date is in the past.
-    *   `DUE_BY_MILEAGE`: The vehicle's `currentMileage` is greater than or equal to the scheduled `nextServiceMileage` from its latest service record.
-    *   `DUE_THIS_WEEK`: The next service date falls between today and the next 7 days.
-    *   `OK`: The next service date is in the future, current mileage is below the next service mileage, and it is not due within the current week.
-
----
-
-## Database Configuration
-
-The application profile configuration is located at [application.properties](file:///c:/Users/ashri/SpringNew/Service_Manager/Service_Manage_Backend/src/main/resources/application.properties). You can configure the system to use PostgreSQL or H2 Database.
-
-### Option 1: PostgreSQL (Default)
-By default, the application is set to connect to a PostgreSQL database named `vehicle_service_reminder`. Ensure PostgreSQL is running on `localhost:5432` with the credentials:
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/vehicle_service_reminder
-spring.datasource.username=postgres
-spring.datasource.password=1234
-spring.datasource.driver-class-name=org.postgresql.Driver
-spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+```text
+OVERDUE
+DUE_BY_MILEAGE
+DUE_THIS_WEEK
+OK
 ```
 
-### Option 2: In-Memory H2 Database
-For testing without setting up PostgreSQL, edit `application.properties` to uncomment H2 configuration and comment out PostgreSQL configuration:
-```properties
-spring.datasource.url=jdbc:h2:mem:vehicle_service_reminder;DB_CLOSE_DELAY=-1
-spring.datasource.username=sa
-spring.datasource.password=
-spring.datasource.driver-class-name=org.h2.Driver
-spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+It also supports automatic first-service creation, complete maintenance timelines, quick service completion, owner notification tracking, dashboard KPIs and financial analytics.
+
+---
+
+## ✨ Key Features
+
+- Vehicle registration and management
+- Owner contact information management
+- Fuel-type classification
+- Current mileage tracking
+- Garage/workshop association
+- Automatic initial service record creation
+- Complete vehicle service history
+- Date-based maintenance detection
+- Mileage-based maintenance detection
+- Due-this-week monitoring
+- Overdue vehicle monitoring
+- Owner notification status tracking
+- Quick-complete service workflow
+- Service cost analytics
+- Most-serviced vehicle analysis
+- Highest-cost service detection
+- Average and total service-cost metrics
+- Search by registration number and owner
+- Garage-based filtering
+- Pagination and sorting
+- Centralized validation and error handling
+- Responsive glassmorphic dashboard
+- Dark and light themes
+- Interactive vehicle detail drawer
+- Service-history timeline
+
+---
+
+## 🏗️ Complete System Architecture
+
+```mermaid
+flowchart LR
+    USER[User / Garage Staff]
+
+    subgraph FRONTEND[React + Vite Frontend]
+        UI[Service Manager Dashboard]
+        STATE[React Hooks State]
+        CLIENT[Central API Client]
+        DRAWER[Vehicle Detail Drawer]
+        MODALS[Vehicle + Service Modals]
+    end
+
+    subgraph BACKEND[Spring Boot Backend]
+        CTRL[REST Controllers]
+        VALID[Bean Validation]
+        SERVICE[Business Service Layer]
+        ENGINE[Service Status Engine]
+        REPO[Spring Data JPA]
+        ERR[Global Error Handling]
+    end
+
+    DB[(PostgreSQL / H2)]
+
+    USER --> UI
+    UI --> STATE
+    STATE --> CLIENT
+    UI --> DRAWER
+    UI --> MODALS
+
+    CLIENT --> CTRL
+    CTRL --> VALID
+    VALID --> SERVICE
+    SERVICE --> ENGINE
+    SERVICE --> REPO
+    REPO --> DB
+
+    DB --> REPO
+    REPO --> SERVICE
+    SERVICE --> CTRL
+    CTRL --> CLIENT
+
+    CTRL -. exception .-> ERR
+    ERR --> CLIENT
 ```
 
 ---
 
-## API Endpoints Reference
+## 🔄 Complete Application Workflow
 
-### 1. Dashboard & Statistics
+```mermaid
+flowchart TD
+    START[Open Service Manager] --> DASH[Load Dashboard]
+    DASH --> METRICS[Fetch Vehicle + Cost Metrics]
 
-#### Get Dashboard Metrics
-*   **Endpoint:** `GET /api/dashboard`
-*   **Description:** Fetch basic dashboard metrics.
-*   **Response Sample:**
-    ```json
-    {
-      "totalVehicles": 12,
-      "dueThisWeek": 2,
-      "overdue": 3,
-      "recentlyServiced": 5,
-      "totalServiceCost": 1540.50
-    }
-    ```
+    METRICS --> ACTION{User Action}
 
-#### Get Most Serviced Vehicle
-*   **Endpoint:** `GET /api/statistics/most-serviced` (also supports `/statistics/most-serviced`)
-*   **Description:** Returns the vehicle details with the highest number of service records.
-*   **Response:** `VehicleResponse` JSON (refer below).
+    ACTION -->|Add Vehicle| ADD[Create Vehicle]
+    ADD --> COST{First Service Cost > 0?}
+    COST -->|Yes| FIRST[Auto-create REGULAR Service]
+    FIRST --> SCHEDULE[Next Date = +6 Months]
+    SCHEDULE --> MILEAGE[Next Mileage = 5000]
+    COST -->|No| SAVE[Save Vehicle]
+    MILEAGE --> SAVE
 
-#### Get Highest Cost Service
-*   **Endpoint:** `GET /api/statistics/highest-cost` (also supports `/statistics/highest-cost`)
-*   **Description:** Returns the single service record that cost the most.
-*   **Response:** `ServiceResponse` JSON (refer below).
+    ACTION -->|View Vehicles| LIST[Paginated Vehicle Grid]
+    LIST --> FILTER[Search / Filter / Sort]
+    FILTER --> DETAIL[Open Detail Drawer]
 
-#### Get Average Service Cost
-*   **Endpoint:** `GET /api/statistics/average-cost` (also supports `/statistics/average-cost`)
-*   **Description:** Calculates and returns the average service cost across all records.
-*   **Response:** `Double` (e.g. `245.50`)
+    DETAIL --> UPDATE[Update Mileage]
+    DETAIL --> INFORM[Mark Owner Informed]
+    DETAIL --> LOG[Log Service]
+    DETAIL --> QUICK[Quick Complete]
+    DETAIL --> HISTORY[View Service Timeline]
 
-#### Get Total Service Cost
-*   **Endpoint:** `GET /api/statistics/total-cost` (also supports `/statistics/total-cost`)
-*   **Description:** Returns the sum of all service records' costs.
-*   **Response:** `Double` (e.g. `2946.00`)
+    LOG --> RECALC[Update Mileage if Higher]
+    RECALC --> RESET[Reset serviceInformed]
+    QUICK --> NEWDATE[Today + 6 Months]
+    NEWDATE --> NEWMILES[Current Mileage + 5000]
+    NEWMILES --> RESET
 
----
+    RESET --> STATUS[Recalculate Service Status]
+    UPDATE --> STATUS
+    STATUS --> RESULT{Status Engine}
+    RESULT --> OVER[OVERDUE]
+    RESULT --> DUEKM[DUE_BY_MILEAGE]
+    RESULT --> WEEK[DUE_THIS_WEEK]
+    RESULT --> OK[OK]
 
-### 2. Vehicle Management
-
-#### Add a Vehicle
-*   **Endpoint:** `POST /api/vehicles`
-*   **Request Body:** `VehicleRequest` (JSON)
-    ```json
-    {
-      "vehicleNumber": "KA-01-ME-1234",
-      "ownerName": "John Doe",
-      "ownerPhone": "+919876543210",
-      "ownerEmail": "john.doe@example.com",
-      "brand": "Toyota",
-      "model": "Corolla",
-      "fuelType": "PETROL", // PETROL, DIESEL, ELECTRIC, CNG
-      "currentMileage": 15000,
-      "garageName": "Downtown Motors",
-      "purchaseDate": "2024-01-15",
-      "firstServiceCost": 150.00
-    }
-    ```
-*   **Response Sample (`201 Created`):** `VehicleResponse` JSON
-    ```json
-    {
-      "id": 1,
-      "vehicleNumber": "KA-01-ME-1234",
-      "ownerName": "John Doe",
-      "ownerPhone": "+919876543210",
-      "ownerEmail": "john.doe@example.com",
-      "brand": "Toyota",
-      "model": "Corolla",
-      "fuelType": "PETROL",
-      "currentMileage": 15000,
-      "garageName": "Downtown Motors",
-      "purchaseDate": "2024-01-15",
-      "createdAt": "2026-06-28T12:00:00",
-      "lastServiceDate": "2024-01-15",
-      "nextServiceDate": "2024-07-15",
-      "nextServiceMileage": 5000,
-      "serviceStatus": "OVERDUE",
-      "serviceInformed": false,
-      "firstServiceCost": 150.00
-    }
-    ```
-
-#### Get All Vehicles (Paginated)
-*   **Endpoint:** `GET /api/vehicles`
-*   **Query Parameters:**
-    *   `page`: Page index (default: `0`)
-    *   `size`: Items per page (default: `10`)
-    *   `sort`: Sort criteria (e.g. `nextServiceDate,asc` or `nextServiceDate,desc`)
-*   **Response:** Spring `Page<VehicleResponse>` JSON.
-
-#### Get Vehicle by ID
-*   **Endpoint:** `GET /api/vehicles/{id}`
-*   **Response:** `VehicleResponse` JSON.
-
-#### Update a Vehicle
-*   **Endpoint:** `PUT /api/vehicles/{id}`
-*   **Request Body:** `VehicleRequest` (JSON)
-*   **Response:** `VehicleResponse` JSON.
-
-#### Delete a Vehicle
-*   **Endpoint:** `DELETE /api/vehicles/{id}`
-*   **Response:** `204 No Content`
-
-#### Update Current Mileage
-*   **Endpoint:** `PUT /api/vehicles/{id}/mileage`
-*   **Request Body:**
-    ```json
-    {
-      "currentMileage": 16500
-    }
-    ```
-*   **Response:** `VehicleResponse` JSON.
-
-#### Mark as Informed
-*   **Endpoint:** `PUT /api/vehicles/{id}/informed`
-*   **Description:** Flags that the owner has been notified of the service reminder (`serviceInformed = true`).
-*   **Response:** `VehicleResponse` JSON.
-
-#### Quick Complete Service
-*   **Endpoint:** `POST /api/vehicles/{id}/quick-complete`
-*   **Description:** Completes the service workflow immediately with a cost of 0.0, resetting due status for another 6 months / 5,000 miles.
-*   **Response:** `VehicleResponse` JSON.
-
-#### Get Vehicles Due This Week
-*   **Endpoint:** `GET /api/vehicles/due-this-week`
-*   **Response:** List of `VehicleResponse` JSON.
-
-#### Get Overdue Vehicles
-*   **Endpoint:** `GET /api/vehicles/overdue`
-*   **Response:** List of `VehicleResponse` JSON.
-
-#### Get Vehicles Due By Mileage
-*   **Endpoint:** `GET /api/vehicles/due-by-mileage`
-*   **Response:** List of `VehicleResponse` JSON.
-
-#### Get Vehicles by Garage Name
-*   **Endpoint:** `GET /api/vehicles/garage/{garageName}`
-*   **Response:** List of `VehicleResponse` JSON.
-
-#### Search Vehicles
-*   **Endpoint:** `GET /api/vehicles/search`
-*   **Query Parameters:** (At least one parameter is optional)
-    *   `number` (e.g. `?number=KA-01`)
-    *   `owner` (e.g. `?owner=John`)
-*   **Response:** List of `VehicleResponse` JSON.
+    OVER --> REFRESH[Refresh Dashboard]
+    DUEKM --> REFRESH
+    WEEK --> REFRESH
+    OK --> REFRESH
+```
 
 ---
 
-### 3. Service Record Management
+## 🧠 Service Status Decision Engine
 
-#### Add a Service Record
-*   **Endpoint:** `POST /api/vehicles/{vehicleId}/service`
-*   **Request Body:** `ServiceRequest` (JSON)
-    ```json
-    {
-      "serviceDate": "2026-06-28",
-      "nextServiceDate": "2026-12-28",
-      "mileageAtService": 16200,
-      "nextServiceMileage": 21200,
-      "serviceCost": 250.00,
-      "serviceType": "FULL_SERVICE", // REGULAR, FULL_SERVICE, OIL_CHANGE, EMERGENCY_REPAIR
-      "remarks": "Replaced brake pads and changed engine oil."
-    }
-    ```
-*   **Response Sample (`201 Created`):** `ServiceResponse` JSON
-    ```json
-    {
-      "id": 2,
-      "vehicleId": 1,
-      "serviceDate": "2026-06-28",
-      "nextServiceDate": "2026-12-28",
-      "mileageAtService": 16200,
-      "nextServiceMileage": 21200,
-      "serviceCost": 250.00,
-      "serviceType": "FULL_SERVICE",
-      "remarks": "Replaced brake pads and changed engine oil."
-    }
-    ```
+One of the strongest parts of the project is the dynamic service-status calculation.
 
-#### Get Service History
-*   **Endpoint:** `GET /api/vehicles/{vehicleId}/history`
-*   **Description:** Get all service logs for a vehicle, sorted by service date descending.
-*   **Response:** List of `ServiceResponse` JSON.
+```mermaid
+flowchart TD
+    V[Vehicle] --> LAST[Get Latest Service Record]
+    LAST --> DATE{Next Service Date < Today?}
 
-#### Get Last Service Record
-*   **Endpoint:** `GET /api/vehicles/{vehicleId}/last-service`
-*   **Response:** `ServiceResponse` JSON.
+    DATE -->|Yes| OVERDUE[🔴 OVERDUE]
+    DATE -->|No| KM{Current Mileage >= Next Service Mileage?}
+
+    KM -->|Yes| MILEAGE[🟠 DUE_BY_MILEAGE]
+    KM -->|No| WEEK{Next Service Date within 7 Days?}
+
+    WEEK -->|Yes| DUE[🟡 DUE_THIS_WEEK]
+    WEEK -->|No| OK[🟢 OK]
+```
+
+### Status Rules
+
+| Status | Rule |
+|---|---|
+| `OVERDUE` | Next service date is before today |
+| `DUE_BY_MILEAGE` | Current mileage reached/exceeded next service mileage |
+| `DUE_THIS_WEEK` | Next service falls within the next seven days |
+| `OK` | Vehicle is not due by date or mileage |
+
+This gives the project real business logic beyond ordinary entity CRUD operations.
 
 ---
 
-## Error Handling
+## 🚘 Vehicle Registration Workflow
 
-Standardized API error responses are returned when operations fail.
+When a vehicle is added, the backend can automatically initialize its maintenance lifecycle.
 
-### Structure of Error Response:
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Add Vehicle Modal
+    participant API as Vehicle Controller
+    participant Service as Vehicle Service
+    participant DB as Database
+
+    User->>UI: Enter vehicle + owner information
+    UI->>API: POST /api/vehicles
+    API->>Service: Validate and create vehicle
+    Service->>DB: Save vehicle
+
+    alt firstServiceCost > 0
+        Service->>Service: Create REGULAR service record
+        Service->>Service: serviceDate = purchaseDate or today
+        Service->>Service: mileageAtService = 0
+        Service->>Service: nextServiceDate = +6 months
+        Service->>Service: nextServiceMileage = 5000
+        Service->>DB: Save initial service record
+    end
+
+    DB-->>Service: Saved data
+    Service-->>API: VehicleResponse
+    API-->>UI: 201 Created
+    UI->>UI: Refresh dashboard and vehicle grid
+```
+
+---
+
+## 🔧 Service Logging Workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Drawer as Vehicle Detail Drawer
+    participant API
+    participant Service
+    participant VehicleRepo
+    participant ServiceRepo
+    participant DB
+
+    User->>Drawer: Open Log Service form
+    User->>Drawer: Enter date, mileage, cost, type, remarks
+    Drawer->>API: POST /api/vehicles/{id}/service
+    API->>Service: Add service record
+    Service->>VehicleRepo: Load vehicle
+    VehicleRepo->>DB: SELECT vehicle
+
+    Service->>Service: Reset serviceInformed = false
+
+    alt Service mileage > current vehicle mileage
+        Service->>Service: Update currentMileage
+    end
+
+    Service->>ServiceRepo: Save service history
+    ServiceRepo->>DB: INSERT service record
+    DB-->>Service: Saved record
+    Service-->>Drawer: ServiceResponse
+    Drawer->>Drawer: Refresh history + status + metrics
+```
+
+Supported service types:
+
+```text
+REGULAR
+FULL_SERVICE
+OIL_CHANGE
+EMERGENCY_REPAIR
+```
+
+---
+
+## ⚡ Quick Complete Workflow
+
+The **Quick Complete** action closes a maintenance cycle without requiring a full service form.
+
+```mermaid
+flowchart LR
+    CLICK[Quick Complete] --> LOAD[Load Vehicle]
+    LOAD --> RECORD[Create REGULAR Service]
+    RECORD --> TODAY[Service Date = Today]
+    TODAY --> COST[Cost = 0.0]
+    COST --> KM[Mileage = Current Mileage]
+    KM --> DATE[Next Date = Today + 6 Months]
+    DATE --> NEXTKM[Next Mileage = Current + 5000]
+    NEXTKM --> RESET[serviceInformed = false]
+    RESET --> SAVE[(Save Service)]
+    SAVE --> REFRESH[Refresh Status]
+```
+
+---
+
+## 📞 Owner Notification Workflow
+
+The system tracks whether a vehicle owner has already been informed about maintenance.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Due
+    Due --> OwnerContacted: Mark as Informed
+    OwnerContacted --> ServiceLogged: Maintenance performed
+    ServiceLogged --> FutureCycle: serviceInformed reset to false
+    FutureCycle --> Due: next threshold reached
+```
+
+This supports a realistic garage workflow:
+
+```text
+Vehicle becomes due
+        ↓
+Garage identifies vehicle
+        ↓
+Owner contacted by phone/email
+        ↓
+Mark as informed
+        ↓
+Vehicle serviced
+        ↓
+Record service
+        ↓
+Notification flag resets for next cycle
+```
+
+---
+
+## 📊 Dashboard & Analytics
+
+```mermaid
+sequenceDiagram
+    participant UI as Overview Dashboard
+    participant API
+    participant Service
+    participant Repo
+    participant DB
+
+    UI->>API: GET /api/dashboard
+    API->>Service: Build metrics
+    Service->>Repo: Total vehicles
+    Service->>Repo: Due this week
+    Service->>Repo: Overdue
+    Service->>Repo: Recently serviced
+    Service->>Repo: Total service cost
+    Repo->>DB: Aggregate queries
+    DB-->>Repo: Results
+    Repo-->>Service: Metrics
+    Service-->>UI: Dashboard JSON
+```
+
+Example:
+
+```json
+{
+  "totalVehicles": 12,
+  "dueThisWeek": 2,
+  "overdue": 3,
+  "recentlyServiced": 5,
+  "totalServiceCost": 1540.50
+}
+```
+
+### Financial & Operational Analytics
+
+| Metric | Endpoint |
+|---|---|
+| Dashboard KPIs | `GET /api/dashboard` |
+| Most serviced vehicle | `GET /api/statistics/most-serviced` |
+| Highest cost service | `GET /api/statistics/highest-cost` |
+| Average service cost | `GET /api/statistics/average-cost` |
+| Total service cost | `GET /api/statistics/total-cost` |
+
+---
+
+## 🎨 Frontend Architecture
+
+```mermaid
+flowchart TD
+    APP[App.jsx Main Container]
+    APP --> HEADER[Header + Theme Toggle]
+    APP --> TABS[Tab State]
+
+    TABS -->|dashboard| OVERVIEW[Overview Dashboard]
+    TABS -->|vehicles| VEHICLES[Vehicle Grid]
+    TABS -->|statistics| ANALYTICS[Analytics View]
+
+    VEHICLES --> FILTERS[Status Filters]
+    VEHICLES --> SEARCH[Unified Search]
+    VEHICLES --> SORT[Sorting]
+    VEHICLES --> PAGING[Pagination]
+    VEHICLES --> DRAWER[Detail Drawer]
+
+    DRAWER --> MILEAGE[Inline Mileage Update]
+    DRAWER --> INFORM[Mark Informed]
+    DRAWER --> QUICK[Quick Complete]
+    DRAWER --> HISTORY[Service Timeline]
+    DRAWER --> SERVICE[Log Service Modal]
+
+    APP --> VEHICLEMODAL[Add Vehicle Modal]
+```
+
+### Frontend Views
+
+**Overview Dashboard** provides KPI cards, due/overdue alerts and expenditure summaries.
+
+**Vehicle Records** provides filters for all vehicles, due within seven days, overdue and mileage-due records, along with search and sorting.
+
+**Detail Drawer** provides vehicle specs, owner contact information, garage, purchase date, fuel type, mileage updates, notification actions, quick completion and service history.
+
+**Statistics View** provides financial and operational analytics.
+
+---
+
+## 🎭 UI Design System
+
+The frontend uses:
+
+- React 18.3
+- Vite 5
+- Vanilla CSS
+- CSS custom properties
+- Glassmorphism
+- Dark/light themes
+- Responsive layouts
+- Micro-animations
+- Outfit typography
+- Fira Code for technical data such as vehicle plates, dates and currency logs
+- Status badges for maintenance urgency
+
+```text
+🔴 OVERDUE
+🟠 DUE BY MILEAGE
+🟡 DUE SOON
+🟢 OK
+```
+
+---
+
+## 🔎 Search, Filter, Sort & Pagination
+
+```mermaid
+flowchart LR
+    USER[User Controls] --> NUMBER[Registration Search]
+    USER --> OWNER[Owner Search]
+    USER --> GARAGE[Garage Filter]
+    USER --> STATUS[Status Filter]
+    USER --> SORT[Sort]
+    USER --> PAGE[Pagination]
+
+    NUMBER --> API[REST API]
+    OWNER --> API
+    GARAGE --> API
+    STATUS --> API
+    SORT --> API
+    PAGE --> API
+
+    API --> JPA[Spring Data JPA]
+    JPA --> DB[(Database)]
+    DB --> RESULT[Vehicle Results]
+    RESULT --> GRID[Responsive Vehicle Grid]
+```
+
+Sorting options documented by the frontend include next-service date and odometer mileage ordering.
+
+---
+
+## 🗄️ Database Relationship
+
+```mermaid
+erDiagram
+    VEHICLE ||--o{ SERVICE_RECORD : has
+
+    VEHICLE {
+        long id PK
+        string vehicleNumber
+        string ownerName
+        string ownerPhone
+        string ownerEmail
+        string brand
+        string model
+        enum fuelType
+        long currentMileage
+        string garageName
+        date purchaseDate
+        boolean serviceInformed
+        datetime createdAt
+    }
+
+    SERVICE_RECORD {
+        long id PK
+        long vehicleId FK
+        date serviceDate
+        date nextServiceDate
+        long mileageAtService
+        long nextServiceMileage
+        double serviceCost
+        enum serviceType
+        string remarks
+    }
+```
+
+The service history enables the application to derive:
+
+- last service date,
+- next service date,
+- next service mileage,
+- current maintenance status,
+- total maintenance cost,
+- average cost,
+- most serviced vehicle,
+- highest-cost service.
+
+---
+
+## 📡 REST API Reference
+
+### Vehicle Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/vehicles` | Add vehicle |
+| `GET` | `/api/vehicles` | Paginated vehicle list |
+| `GET` | `/api/vehicles/{id}` | Get vehicle details |
+| `PUT` | `/api/vehicles/{id}` | Update vehicle |
+| `DELETE` | `/api/vehicles/{id}` | Delete vehicle |
+| `PUT` | `/api/vehicles/{id}/mileage` | Update odometer |
+| `PUT` | `/api/vehicles/{id}/informed` | Mark owner informed |
+| `POST` | `/api/vehicles/{id}/quick-complete` | Quick complete service |
+| `GET` | `/api/vehicles/due-this-week` | Vehicles due soon |
+| `GET` | `/api/vehicles/overdue` | Overdue vehicles |
+| `GET` | `/api/vehicles/due-by-mileage` | Mileage-due vehicles |
+| `GET` | `/api/vehicles/garage/{garageName}` | Filter by garage |
+| `GET` | `/api/vehicles/search` | Search number/owner |
+
+### Service Records
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/vehicles/{vehicleId}/service` | Log service |
+| `GET` | `/api/vehicles/{vehicleId}/history` | Complete service timeline |
+| `GET` | `/api/vehicles/{vehicleId}/last-service` | Latest service |
+
+### Analytics
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/dashboard` | Dashboard KPIs |
+| `GET` | `/api/statistics/most-serviced` | Most serviced vehicle |
+| `GET` | `/api/statistics/highest-cost` | Most expensive service |
+| `GET` | `/api/statistics/average-cost` | Average service cost |
+| `GET` | `/api/statistics/total-cost` | Total service expenditure |
+
+---
+
+## 🧾 Example Vehicle Request
+
+```json
+{
+  "vehicleNumber": "KA-01-ME-1234",
+  "ownerName": "John Doe",
+  "ownerPhone": "+919876543210",
+  "ownerEmail": "john.doe@example.com",
+  "brand": "Toyota",
+  "model": "Corolla",
+  "fuelType": "PETROL",
+  "currentMileage": 15000,
+  "garageName": "Downtown Motors",
+  "purchaseDate": "2024-01-15",
+  "firstServiceCost": 150.00
+}
+```
+
+---
+
+## 🔧 Example Service Request
+
+```json
+{
+  "serviceDate": "2026-06-28",
+  "nextServiceDate": "2026-12-28",
+  "mileageAtService": 16200,
+  "nextServiceMileage": 21200,
+  "serviceCost": 250.00,
+  "serviceType": "FULL_SERVICE",
+  "remarks": "Replaced brake pads and changed engine oil."
+}
+```
+
+---
+
+## ⚠️ Error Handling
+
+The backend returns structured API errors.
+
 ```json
 {
   "timestamp": "2026-06-28T17:33:53.456",
@@ -294,8 +615,8 @@ Standardized API error responses are returned when operations fail.
 }
 ```
 
-### Validation Error Details:
-For `400 Bad Request` validation errors (e.g. missing required field), the response includes a `details` object mapping field names to errors:
+Validation errors can include field-specific details:
+
 ```json
 {
   "timestamp": "2026-06-28T17:33:53.456",
@@ -311,34 +632,272 @@ For `400 Bad Request` validation errors (e.g. missing required field), the respo
 
 ---
 
-## How to Run
+## 🛠️ Technology Stack
 
-### Prerequisites
-1.  **Java JDK 17** installed and configured in your environment.
-2.  **Maven** installed (or use the maven wrapper if available).
-3.  **PostgreSQL** (if running the default database option). Make sure a database named `vehicle_service_reminder` exists.
+### Backend
 
-### Configuration
-1.  Open [application.properties](file:///c:/Users/ashri/SpringNew/Service_Manager/Service_Manage_Backend/src/main/resources/application.properties) and update your database credentials (`username`, `password`, `url`) if they differ from the defaults.
-2.  Alternatively, uncomment the H2 setup in `application.properties` to run with an in-memory database.
+| Technology | Purpose |
+|---|---|
+| Java 17 | Backend language |
+| Spring Boot 3.3.0 | Application framework |
+| Spring Web | REST APIs |
+| Spring Data JPA | Persistence abstraction |
+| Hibernate | ORM |
+| Bean Validation | Request validation |
+| PostgreSQL | Primary relational database |
+| H2 | Lightweight testing database |
+| Maven | Dependency and build management |
 
-### Build and Run Commands
+### Frontend
 
-Navigate to the project root directory where `pom.xml` is located:
+| Technology | Purpose |
+|---|---|
+| React 18.3 | Component-based UI |
+| React Hooks | State and lifecycle management |
+| Vite 5 | Development and build tooling |
+| Vanilla CSS | Custom design system |
+| CSS Variables | Theme tokens |
+| Fetch API Client | Backend communication |
 
-#### 1. Running the App directly via Maven
+---
+
+## 📂 Project Structure
+
+```text
+Service Manager Ecosystem
+│
+├── Service_Manage_Backend/
+│   ├── src/main/java/
+│   │   └── .../
+│   │       ├── controller/
+│   │       ├── dto/
+│   │       ├── entity/
+│   │       ├── exception/
+│   │       ├── repository/
+│   │       └── service/
+│   ├── src/main/resources/
+│   │   └── application.properties
+│   └── pom.xml
+│
+└── Service_Manage_Frontend/
+    ├── src/
+    │   ├── components/
+    │   ├── App.jsx
+    │   ├── api.js
+    │   ├── index.css
+    │   └── main.jsx
+    ├── package.json
+    └── vite.config.js
+```
+
+---
+
+## 🚀 Running Locally
+
+### 1. Clone Backend
+
+```bash
+git clone https://github.com/ashrithBalaji456/Service_Manage_Backend.git
+cd Service_Manage_Backend
+```
+
+### 2. Create PostgreSQL Database
+
+```sql
+CREATE DATABASE vehicle_service_reminder;
+```
+
+### 3. Configure Database
+
+For a portfolio-ready setup, prefer environment variables:
+
+```properties
+spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:vehicle_service_reminder}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD}
+```
+
+### 4. Run Backend
+
 ```bash
 mvn spring-boot:run
 ```
 
-#### 2. Packaging and Running Jar
-Build the package:
-```bash
-mvn clean package
-```
-This produces a jar in the `target` folder. Execute it:
-```bash
-java -jar target/service-manager-0.0.1-SNAPSHOT.jar
+Backend:
+
+```text
+http://localhost:8080
 ```
 
-The application will start on port `8080`. You can verify it by sending a GET request to `http://localhost:8080/api/dashboard`.
+### 5. Clone Frontend
+
+```bash
+git clone https://github.com/ashrithBalaji456/Service_Manage_Frontend.git
+cd Service_Manage_Frontend
+```
+
+### 6. Run Frontend
+
+```bash
+npm install
+npm run dev
+```
+
+Frontend:
+
+```text
+http://localhost:5173
+```
+
+---
+
+## 🧪 End-to-End Testing Workflow
+
+1. Start PostgreSQL.
+2. Start the Spring Boot backend.
+3. Start the React frontend.
+4. Create a vehicle with an initial service cost.
+5. Verify that the first service record is created.
+6. Open the vehicle detail drawer.
+7. Update current mileage.
+8. Test due-by-mileage calculation.
+9. Add a full service record.
+10. Confirm mileage synchronization.
+11. Verify `serviceInformed` resets.
+12. Mark an owner as informed.
+13. Test Quick Complete.
+14. Verify next date advances by six months.
+15. Verify next mileage advances by 5,000.
+16. Test overdue and due-this-week lists.
+17. Search by registration number.
+18. Search by owner.
+19. Filter by garage.
+20. Verify dashboard and cost analytics.
+
+---
+
+## 🔒 Production Improvements
+
+Before production deployment:
+
+- Move PostgreSQL credentials to environment variables.
+- Add Spring Security.
+- Add JWT or OAuth2/OIDC authentication.
+- Add role-based access for admins, garages and vehicle owners.
+- Add database migrations with Flyway.
+- Add rate limiting.
+- Add API documentation with OpenAPI/Swagger.
+- Add integration tests with Testcontainers.
+- Add observability with Actuator, Prometheus and Grafana.
+- Add centralized structured logging.
+- Add CI/CD using GitHub Actions.
+- Add notification delivery status and retry handling.
+
+---
+
+## 🔔 Recommended Reminder Architecture
+
+A strong next version can evolve the existing `serviceInformed` workflow into automated reminders:
+
+```mermaid
+flowchart TD
+    SCHEDULER[Daily Spring Scheduler] --> QUERY[Find Due / Overdue Vehicles]
+    QUERY --> PREF{Already Informed?}
+    PREF -->|Yes| SKIP[Skip Duplicate Reminder]
+    PREF -->|No| CHANNEL[Notification Service]
+    CHANNEL --> EMAIL[Email]
+    CHANNEL --> SMS[SMS / WhatsApp Future]
+    EMAIL --> RESULT{Delivery Result}
+    RESULT -->|Success| MARK[Mark serviceInformed = true]
+    RESULT -->|Failure| RETRY[Retry / Failure Log]
+```
+
+This would be a natural extension of the project's existing maintenance status and notification-state model.
+
+---
+
+## 🧠 Engineering Concepts Demonstrated
+
+- Layered Spring Boot architecture
+- RESTful API design
+- DTO-based request/response handling
+- Bean Validation
+- Global exception handling
+- JPA entity relationships
+- Business-rule-driven status calculation
+- Date-based scheduling logic
+- Mileage-threshold logic
+- Aggregate analytics
+- Pagination and sorting
+- Search and filtering
+- React state management
+- Component-driven frontend architecture
+- API client abstraction
+- Responsive design
+- Theme management
+- Maintenance history modeling
+
+---
+
+## 🗺️ Future Roadmap
+
+- [ ] Spring Scheduler for automatic daily due checks
+- [ ] Email reminders
+- [ ] SMS/WhatsApp notifications
+- [ ] Garage login and owner login
+- [ ] JWT authentication
+- [ ] Google OAuth2
+- [ ] Role-based authorization
+- [ ] Notification delivery logs
+- [ ] Reminder retry mechanism
+- [ ] Service invoice PDF generation
+- [ ] Invoice upload and object storage
+- [ ] Vehicle document reminders
+- [ ] Insurance renewal tracking
+- [ ] Pollution certificate expiry reminders
+- [ ] Multi-garage tenancy
+- [ ] Appointment booking
+- [ ] Mechanic assignment
+- [ ] Parts inventory
+- [ ] Revenue analytics
+- [ ] CSV/PDF reports
+- [ ] Redis caching
+- [ ] Docker deployment
+- [ ] Cloud deployment
+- [ ] CI/CD pipeline
+
+---
+
+## 📦 Repositories
+
+| Component | Repository |
+|---|---|
+| ⚙️ Backend API | [Service_Manage_Backend](https://github.com/ashrithBalaji456/Service_Manage_Backend) |
+| 🎨 React Frontend | [Service_Manage_Frontend](https://github.com/ashrithBalaji456/Service_Manage_Frontend) |
+
+> The separately provided `Email-Google-Extention` repository is part of the AI Email Reply Generator ecosystem. It is not included in the Service Manager runtime architecture because the inspected repositories do not demonstrate an integration between that Gmail extension and this vehicle-service platform.
+
+---
+
+## 👨‍💻 Author
+
+**Ashrith Balaji Gudla**
+
+Java Backend • Spring Boot • REST APIs • PostgreSQL • React
+
+- GitHub: https://github.com/ashrithBalaji456
+- LinkedIn: https://www.linkedin.com/in/ashrith-balaji-gudla-5768302a8/
+
+---
+
+## ⭐ Support
+
+If this project helps you understand vehicle-maintenance automation, date and mileage based service logic, Spring Boot REST architecture or React dashboard development, consider starring the repositories.
+
+<div align="center">
+
+### Built with ☕ Java • 🌱 Spring Boot • 🐘 PostgreSQL • ⚛️ React • ⚡ Vite
+
+**Maintain smarter. Service on time. Keep every vehicle road-ready.**
+
+</div>
