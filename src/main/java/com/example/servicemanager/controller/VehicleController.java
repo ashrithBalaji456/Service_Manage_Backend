@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/vehicles")
+@RequestMapping({"/api/v1/vehicles", "/api/vehicles"})
 @CrossOrigin(origins = "*") // Enable CORS for easier frontend integration later
 public class VehicleController {
 

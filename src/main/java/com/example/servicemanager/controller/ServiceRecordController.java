@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/vehicles/{vehicleId}")
+@RequestMapping({"/api/v1/vehicles/{vehicleId}", "/api/vehicles/{vehicleId}"})
 @CrossOrigin(origins = "*")
 public class ServiceRecordController {
 

@@ -24,31 +24,31 @@ public class DashboardController {
         this.serviceRecordService = serviceRecordService;
     }
 
-    @GetMapping("/api/dashboard")
+    @GetMapping({"/api/v1/dashboard", "/api/dashboard"})
     public ResponseEntity<DashboardResponse> getDashboard() {
         DashboardResponse response = vehicleService.getDashboard();
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping({"/api/statistics/most-serviced", "/statistics/most-serviced"})
+    @GetMapping({"/api/v1/statistics/most-serviced", "/api/statistics/most-serviced", "/statistics/most-serviced"})
     public ResponseEntity<VehicleResponse> getMostServicedVehicle() {
         VehicleResponse response = serviceRecordService.getMostServicedVehicle();
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping({"/api/statistics/highest-cost", "/statistics/highest-cost"})
+    @GetMapping({"/api/v1/statistics/highest-cost", "/api/statistics/highest-cost", "/statistics/highest-cost"})
     public ResponseEntity<ServiceResponse> getHighestCostService() {
         ServiceResponse response = serviceRecordService.getHighestCostService();
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping({"/api/statistics/average-cost", "/statistics/average-cost"})
+    @GetMapping({"/api/v1/statistics/average-cost", "/api/statistics/average-cost", "/statistics/average-cost"})
     public ResponseEntity<Double> getAverageServiceCost() {
         Double response = serviceRecordService.getAverageServiceCost();
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping({"/api/statistics/total-cost", "/statistics/total-cost"})
+    @GetMapping({"/api/v1/statistics/total-cost", "/api/statistics/total-cost", "/statistics/total-cost"})
     public ResponseEntity<Double> getTotalServiceCost() {
         Double response = serviceRecordService.getTotalServiceCost();
         return ResponseEntity.ok(response);

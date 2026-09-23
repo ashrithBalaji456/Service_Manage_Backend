@@ -528,41 +528,44 @@ The service history enables the application to derive:
 
 ## 📡 REST API Reference
 
+> [!NOTE]
+> The backend supports **API Versioning**. The primary recommended base path is `/api/v1/...`. For backward compatibility, legacy unversioned `/api/...` endpoints remain supported.
+
 ### Vehicle Management
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/vehicles` | Add vehicle |
-| `GET` | `/api/vehicles` | Paginated vehicle list |
-| `GET` | `/api/vehicles/{id}` | Get vehicle details |
-| `PUT` | `/api/vehicles/{id}` | Update vehicle |
-| `DELETE` | `/api/vehicles/{id}` | Delete vehicle |
-| `PUT` | `/api/vehicles/{id}/mileage` | Update odometer |
-| `PUT` | `/api/vehicles/{id}/informed` | Mark owner informed |
-| `POST` | `/api/vehicles/{id}/quick-complete` | Quick complete service |
-| `GET` | `/api/vehicles/due-this-week` | Vehicles due soon |
-| `GET` | `/api/vehicles/overdue` | Overdue vehicles |
-| `GET` | `/api/vehicles/due-by-mileage` | Mileage-due vehicles |
-| `GET` | `/api/vehicles/garage/{garageName}` | Filter by garage |
-| `GET` | `/api/vehicles/search` | Search number/owner |
+| Method | Endpoint (v1) | Legacy Endpoint | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/vehicles` | `/api/vehicles` | Add vehicle |
+| `GET` | `/api/v1/vehicles` | `/api/vehicles` | Paginated vehicle list |
+| `GET` | `/api/v1/vehicles/{id}` | `/api/vehicles/{id}` | Get vehicle details |
+| `PUT` | `/api/v1/vehicles/{id}` | `/api/vehicles/{id}` | Update vehicle |
+| `DELETE` | `/api/v1/vehicles/{id}` | `/api/vehicles/{id}` | Delete vehicle |
+| `PUT` | `/api/v1/vehicles/{id}/mileage` | `/api/vehicles/{id}/mileage` | Update odometer |
+| `PUT` | `/api/v1/vehicles/{id}/informed` | `/api/vehicles/{id}/informed` | Mark owner informed |
+| `POST` | `/api/v1/vehicles/{id}/quick-complete` | `/api/vehicles/{id}/quick-complete` | Quick complete service |
+| `GET` | `/api/v1/vehicles/due-this-week` | `/api/vehicles/due-this-week` | Vehicles due soon |
+| `GET` | `/api/v1/vehicles/overdue` | `/api/vehicles/overdue` | Overdue vehicles |
+| `GET` | `/api/v1/vehicles/due-by-mileage` | `/api/vehicles/due-by-mileage` | Mileage-due vehicles |
+| `GET` | `/api/v1/vehicles/garage/{garageName}` | `/api/vehicles/garage/{garageName}` | Filter by garage |
+| `GET` | `/api/v1/vehicles/search` | `/api/vehicles/search` | Search number/owner |
 
 ### Service Records
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/vehicles/{vehicleId}/service` | Log service |
-| `GET` | `/api/vehicles/{vehicleId}/history` | Complete service timeline |
-| `GET` | `/api/vehicles/{vehicleId}/last-service` | Latest service |
+| Method | Endpoint (v1) | Legacy Endpoint | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/vehicles/{vehicleId}/service` | `/api/vehicles/{vehicleId}/service` | Log service |
+| `GET` | `/api/v1/vehicles/{vehicleId}/history` | `/api/vehicles/{vehicleId}/history` | Complete service timeline |
+| `GET` | `/api/v1/vehicles/{vehicleId}/last-service` | `/api/vehicles/{vehicleId}/last-service` | Latest service |
 
 ### Analytics
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/dashboard` | Dashboard KPIs |
-| `GET` | `/api/statistics/most-serviced` | Most serviced vehicle |
-| `GET` | `/api/statistics/highest-cost` | Most expensive service |
-| `GET` | `/api/statistics/average-cost` | Average service cost |
-| `GET` | `/api/statistics/total-cost` | Total service expenditure |
+| Method | Endpoint (v1) | Legacy Endpoint | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/dashboard` | `/api/dashboard` | Dashboard KPIs |
+| `GET` | `/api/v1/statistics/most-serviced` | `/api/statistics/most-serviced` | Most serviced vehicle |
+| `GET` | `/api/v1/statistics/highest-cost` | `/api/statistics/highest-cost` | Most expensive service |
+| `GET` | `/api/v1/statistics/average-cost` | `/api/statistics/average-cost` | Average service cost |
+| `GET` | `/api/v1/statistics/total-cost` | `/api/statistics/total-cost` | Total service expenditure |
 
 ---
 
