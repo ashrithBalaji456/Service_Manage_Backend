@@ -3,6 +3,8 @@ package com.example.servicemanager.entity;
 import com.example.servicemanager.enums.ServiceType;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "service_records")
@@ -37,6 +39,9 @@ public class ServiceRecord {
 
     @Column(length = 500)
     private String remarks;
+
+    @OneToMany(mappedBy = "serviceRecord", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ServiceRecordItem> items = new ArrayList<>();
 
     public ServiceRecord() {
     }
@@ -112,5 +117,23 @@ public class ServiceRecord {
 
     public void setRemarks(String remarks) {
         this.remarks = remarks;
+    }
+
+    public List<ServiceRecordItem> getItems() {
+        return items;
+    }
+
+    public void setItems(List<ServiceRecordItem> items) {
+        this.items = items;
+    }
+
+    public void addItem(ServiceRecordItem item) {
+        items.add(item);
+        item.setServiceRecord(this);
+    }
+
+    public void removeItem(ServiceRecordItem item) {
+        items.remove(item);
+        item.setServiceRecord(null);
     }
 }

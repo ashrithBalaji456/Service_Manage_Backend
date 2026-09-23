@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.servicemanager.dto.DashboardResponse;
 import com.example.servicemanager.dto.VehicleResponse;
+import com.example.servicemanager.service.ServiceCategoryService;
 import com.example.servicemanager.service.ServiceRecordService;
 import com.example.servicemanager.service.VehicleService;
 import java.util.Collections;
@@ -20,7 +21,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest({VehicleController.class, ServiceRecordController.class, DashboardController.class})
+@WebMvcTest({VehicleController.class, ServiceRecordController.class, DashboardController.class, ServiceCategoryController.class})
 public class ApiVersioningControllerTest {
 
     @Autowired
@@ -31,6 +32,9 @@ public class ApiVersioningControllerTest {
 
     @MockBean
     private ServiceRecordService serviceRecordService;
+
+    @MockBean
+    private ServiceCategoryService categoryService;
 
     @Test
     @DisplayName("Should access vehicles via /api/v1/vehicles and legacy /api/vehicles")
@@ -102,6 +106,24 @@ public class ApiVersioningControllerTest {
 
         // Backward-compatible unversioned endpoint
         mockMvc.perform(get("/api/statistics/total-cost"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Should access categories via /api/v1/categories and legacy /api/categories")
+    void testCategoriesApiVersioning() throws Exception {
+        when(categoryService.getCategories(any())).thenReturn(Collections.emptyList());
+
+        // Versioned v1 endpoint
+        mockMvc.perform(get("/api/v1/categories"))
+                .andExpect(status().isOk());
+
+        // Filtered by vehicleType
+        mockMvc.perform(get("/api/v1/categories?vehicleType=CAR"))
+                .andExpect(status().isOk());
+
+        // Backward-compatible unversioned endpoint
+        mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk());
     }
 }

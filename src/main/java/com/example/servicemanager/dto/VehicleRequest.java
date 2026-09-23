@@ -1,6 +1,7 @@
 package com.example.servicemanager.dto;
 
 import com.example.servicemanager.enums.FuelType;
+import com.example.servicemanager.enums.VehicleType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +31,8 @@ public class VehicleRequest {
 
     @NotNull(message = "Fuel type is required")
     private FuelType fuelType;
+
+    private VehicleType vehicleType = VehicleType.CAR;
 
     @NotNull(message = "Current mileage is required")
     @Min(value = 0, message = "Current mileage must be positive or zero")
@@ -98,6 +101,14 @@ public class VehicleRequest {
 
     public void setFuelType(FuelType fuelType) {
         this.fuelType = fuelType;
+    }
+
+    public VehicleType getVehicleType() {
+        return vehicleType;
+    }
+
+    public void setVehicleType(VehicleType vehicleType) {
+        this.vehicleType = vehicleType;
     }
 
     public Integer getCurrentMileage() {

@@ -1,6 +1,7 @@
 package com.example.servicemanager.entity;
 
 import com.example.servicemanager.enums.FuelType;
+import com.example.servicemanager.enums.VehicleType;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -36,6 +37,10 @@ public class Vehicle {
     @Enumerated(EnumType.STRING)
     @Column(name = "fuel_type", nullable = false)
     private FuelType fuelType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "vehicle_type", nullable = false)
+    private VehicleType vehicleType = VehicleType.CAR;
 
     @Column(name = "current_mileage", nullable = false)
     private Integer currentMileage;
@@ -129,6 +134,14 @@ public class Vehicle {
 
     public void setFuelType(FuelType fuelType) {
         this.fuelType = fuelType;
+    }
+
+    public VehicleType getVehicleType() {
+        return vehicleType;
+    }
+
+    public void setVehicleType(VehicleType vehicleType) {
+        this.vehicleType = vehicleType;
     }
 
     public Integer getCurrentMileage() {

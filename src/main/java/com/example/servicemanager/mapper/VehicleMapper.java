@@ -21,6 +21,9 @@ public class VehicleMapper {
         vehicle.setBrand(request.getBrand());
         vehicle.setModel(request.getModel());
         vehicle.setFuelType(request.getFuelType());
+        if (request.getVehicleType() != null) {
+            vehicle.setVehicleType(request.getVehicleType());
+        }
         vehicle.setCurrentMileage(request.getCurrentMileage());
         vehicle.setGarageName(request.getGarageName());
         vehicle.setPurchaseDate(request.getPurchaseDate());
@@ -39,6 +42,9 @@ public class VehicleMapper {
         vehicle.setBrand(request.getBrand());
         vehicle.setModel(request.getModel());
         vehicle.setFuelType(request.getFuelType());
+        if (request.getVehicleType() != null) {
+            vehicle.setVehicleType(request.getVehicleType());
+        }
         vehicle.setCurrentMileage(request.getCurrentMileage());
         vehicle.setGarageName(request.getGarageName());
         vehicle.setPurchaseDate(request.getPurchaseDate());
@@ -60,6 +66,7 @@ public class VehicleMapper {
         response.setBrand(vehicle.getBrand());
         response.setModel(vehicle.getModel());
         response.setFuelType(vehicle.getFuelType());
+        response.setVehicleType(vehicle.getVehicleType());
         response.setCurrentMileage(vehicle.getCurrentMileage());
         response.setGarageName(vehicle.getGarageName());
         response.setPurchaseDate(vehicle.getPurchaseDate());

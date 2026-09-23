@@ -4,6 +4,8 @@ import com.example.servicemanager.enums.ServiceType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ServiceRequest {
 
@@ -21,7 +23,6 @@ public class ServiceRequest {
     @Min(value = 0, message = "Next service mileage must be positive or zero")
     private Integer nextServiceMileage;
 
-    @NotNull(message = "Service cost is required")
     @Min(value = 0, message = "Service cost must be positive or zero")
     private Double serviceCost;
 
@@ -29,6 +30,8 @@ public class ServiceRequest {
     private ServiceType serviceType;
 
     private String remarks;
+
+    private List<ServiceItemRequest> items = new ArrayList<>();
 
     public ServiceRequest() {
     }
@@ -87,5 +90,13 @@ public class ServiceRequest {
 
     public void setRemarks(String remarks) {
         this.remarks = remarks;
+    }
+
+    public List<ServiceItemRequest> getItems() {
+        return items;
+    }
+
+    public void setItems(List<ServiceItemRequest> items) {
+        this.items = items;
     }
 }

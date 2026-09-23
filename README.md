@@ -557,6 +557,15 @@ The service history enables the application to derive:
 | `GET` | `/api/v1/vehicles/{vehicleId}/history` | `/api/vehicles/{vehicleId}/history` | Complete service timeline |
 | `GET` | `/api/v1/vehicles/{vehicleId}/last-service` | `/api/vehicles/{vehicleId}/last-service` | Latest service |
 
+### Service Categories
+
+| Method | Endpoint (v1) | Legacy Endpoint | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/categories` | `/api/categories` | Get categories (filter with `?vehicleType=CAR` or `BIKE`) |
+| `GET` | `/api/v1/categories/{id}` | `/api/categories/{id}` | Get category by ID |
+| `POST` | `/api/v1/categories` | `/api/categories` | Add custom category |
+| `DELETE` | `/api/v1/categories/{id}` | `/api/categories/{id}` | Delete custom category (defaults protected) |
+
 ### Analytics
 
 | Method | Endpoint (v1) | Legacy Endpoint | Description |
@@ -589,7 +598,7 @@ The service history enables the application to derive:
 
 ---
 
-## 🔧 Example Service Request
+## 🔧 Example Service Request (with Itemized Category Parts)
 
 ```json
 {
@@ -597,9 +606,21 @@ The service history enables the application to derive:
   "nextServiceDate": "2026-12-28",
   "mileageAtService": 16200,
   "nextServiceMileage": 21200,
-  "serviceCost": 250.00,
+  "serviceCost": 8500.00,
   "serviceType": "FULL_SERVICE",
-  "remarks": "Replaced brake pads and changed engine oil."
+  "remarks": "Replaced brake pads and changed engine oil.",
+  "items": [
+    {
+      "categoryName": "Engine",
+      "partsUpdated": "Synthetic oil change and new oil filter",
+      "cost": 2500.00
+    },
+    {
+      "categoryName": "Tires & Wheels",
+      "partsUpdated": "Front dual tire replacement and wheel balancing",
+      "cost": 6000.00
+    }
+  ]
 }
 ```
 

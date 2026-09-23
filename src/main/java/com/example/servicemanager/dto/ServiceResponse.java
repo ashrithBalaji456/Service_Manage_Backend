@@ -2,6 +2,8 @@ package com.example.servicemanager.dto;
 
 import com.example.servicemanager.enums.ServiceType;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ServiceResponse {
 
@@ -14,6 +16,7 @@ public class ServiceResponse {
     private Double serviceCost;
     private ServiceType serviceType;
     private String remarks;
+    private List<ServiceItemResponse> items = new ArrayList<>();
 
     public ServiceResponse() {
     }
@@ -88,5 +91,13 @@ public class ServiceResponse {
 
     public void setRemarks(String remarks) {
         this.remarks = remarks;
+    }
+
+    public List<ServiceItemResponse> getItems() {
+        return items;
+    }
+
+    public void setItems(List<ServiceItemResponse> items) {
+        this.items = items;
     }
 }

@@ -35,6 +35,16 @@ public class ServiceRecordService {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found with id " + vehicleId));
 
+        if ((request.getServiceCost() == null || request.getServiceCost() <= 0) 
+                && request.getItems() != null && !request.getItems().isEmpty()) {
+            double itemsTotal = request.getItems().stream()
+                    .mapToDouble(item -> item.getCost() != null ? item.getCost() : 0.0)
+                    .sum();
+            request.setServiceCost(itemsTotal);
+        } else if (request.getServiceCost() == null) {
+            request.setServiceCost(0.0);
+        }
+
         ServiceRecord record = ServiceRecordMapper.toEntity(request);
         vehicle.addServiceRecord(record);
         

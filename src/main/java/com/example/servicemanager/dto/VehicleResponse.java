@@ -1,6 +1,7 @@
 package com.example.servicemanager.dto;
 
 import com.example.servicemanager.enums.FuelType;
+import com.example.servicemanager.enums.VehicleType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -14,6 +15,7 @@ public class VehicleResponse {
     private String brand;
     private String model;
     private FuelType fuelType;
+    private VehicleType vehicleType;
     private Integer currentMileage;
     private String garageName;
     private LocalDate purchaseDate;
@@ -90,6 +92,14 @@ public class VehicleResponse {
 
     public void setFuelType(FuelType fuelType) {
         this.fuelType = fuelType;
+    }
+
+    public VehicleType getVehicleType() {
+        return vehicleType;
+    }
+
+    public void setVehicleType(VehicleType vehicleType) {
+        this.vehicleType = vehicleType;
     }
 
     public Integer getCurrentMileage() {

@@ -100,4 +100,36 @@ public class ServiceRecordServiceTest {
         assertEquals(2000.0, avgCost);
         verify(serviceRecordRepository, times(1)).getAverageServiceCost();
     }
+
+    @Test
+    void testAddServiceRecordWithItemizedCategories() {
+        com.example.servicemanager.dto.ServiceItemRequest item1 = 
+                new com.example.servicemanager.dto.ServiceItemRequest("Tires & Wheels", "Replaced front tires", 6000.0);
+        com.example.servicemanager.dto.ServiceItemRequest item2 = 
+                new com.example.servicemanager.dto.ServiceItemRequest("Engine", "Synthetic oil change", 2500.0);
+        
+        ServiceRequest reqWithItems = new ServiceRequest();
+        reqWithItems.setServiceDate(LocalDate.now());
+        reqWithItems.setNextServiceDate(LocalDate.now().plusMonths(6));
+        reqWithItems.setMileageAtService(12000);
+        reqWithItems.setNextServiceMileage(18000);
+        reqWithItems.setServiceType(ServiceType.REGULAR);
+        reqWithItems.setItems(java.util.Arrays.asList(item1, item2));
+        // Note: serviceCost not set, should auto-calculate to 8500.0
+
+        when(vehicleRepository.findById(1L)).thenReturn(Optional.of(vehicle));
+        when(serviceRecordRepository.save(any(ServiceRecord.class))).thenAnswer(invocation -> {
+            ServiceRecord saved = invocation.getArgument(0);
+            saved.setId(100L);
+            return saved;
+        });
+
+        ServiceResponse res = serviceRecordService.addServiceRecord(1L, reqWithItems);
+
+        assertNotNull(res);
+        assertEquals(8500.0, res.getServiceCost());
+        assertEquals(2, res.getItems().size());
+        assertEquals("Tires & Wheels", res.getItems().get(0).getCategoryName());
+        assertEquals("Engine", res.getItems().get(1).getCategoryName());
+    }
 }
